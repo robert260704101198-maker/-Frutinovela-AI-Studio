@@ -8,33 +8,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Descargar repositorio
+      - name: Descargar archivos
         uses: actions/checkout@v4
 
       - name: Instalar herramientas
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          python -m pip install edge-tts
+          sudo apt-get install -y ffmpeg espeak-ng
 
       - name: Generar voz mexicana
         run: |
-          edge-tts \
-          --voice es-MX-DaliaNeural \
-          --text "En el mundo de las frutas, nada es lo que parece. ¡Bienvenidos a Frutinovela!" \
-          --write-media voz.mp3
+          espeak-ng -v es-la -s 145 -w voz.wav "Bienvenidos a Frutinovela. Una historia llena de sabor y emocion."
 
-      - name: Crear animacion de 5 segundos
+      - name: Crear video con imagen y voz
         run: |
-          ffmpeg -y \
-          -loop 1 -i imagen.png \
-          -i voz.mp3 \
-          -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,zoompan=z='min(zoom+0.0015,1.15)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=125:s=720x1280:fps=25,format=yuv420p" \
-          -t 5 \
-          -c:v libx264 \
-          -c:a aac \
-          -pix_fmt yuv420p \
-          frutinovela.mp4
+          ffmpeg -y -loop 1 -i imagen.png -i voz.wav -vf "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1" -c:v libx264 -tune stillimage -c:a aac -b:a 192k -pix_fmt yuv420p -t 8 frutinovela.mp4
 
       - name: Guardar video
         uses: actions/upload-artifact@v4
