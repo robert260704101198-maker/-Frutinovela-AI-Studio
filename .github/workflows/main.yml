@@ -1,0 +1,28 @@
+name: Frutinovela Generador de Videos
+
+on:
+  workflow_dispatch:
+
+jobs:
+  crear-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Generar voz mexicana
+        run: |
+          espeak-ng -v es-la -s 145 -w voz.wav "Banano, de verdad me amas?"
+
+      - name: Crear video de 5 segundos
+        run: |
+          ffmpeg -y -f lavfi -i color=c=red:s=1280x720:r=30 -i voz.wav -t 5 -c:v libx264 -c:a aac -pix_fmt yuv420p frutinovela.mp4
+
+      - name: Guardar video
+        uses: actions/upload-artifact@v4
+        with:
+          name: Frutinovela-Video
+          path: frutinovela.mp4
